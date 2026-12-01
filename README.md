@@ -68,14 +68,13 @@ Server berjalan di `http://localhost:${PORT}` (default `3001`).
 | POST   | `/categories`           | Tambah kategori                   |
 | PATCH  | `/categories/:id`       | Ubah nama kategori                |
 | DELETE | `/categories/:id`       | Hapus kategori                    |
-| GET    | `/products`             | Daftar produk aktif               |
+| GET    | `/products`             | Daftar produk aktif + stok        |
 | GET    | `/products/:id`         | Detail produk                     |
 | POST   | `/products`             | Tambah produk                     |
 | PATCH  | `/products/:id`         | Ubah produk                       |
 | DELETE | `/products/:id`         | Nonaktifkan produk                |
-| GET    | `/products/:id/stock`   | Stok saat ini (belum dibuat)      |
-| POST   | `/stock/movements`      | Catat stok masuk/keluar (belum)   |
-| GET    | `/stock/movements`      | Riwayat pergerakan stok (belum)   |
+| GET    | `/stock/movements`      | Riwayat pergerakan stok           |
+| POST   | `/stock/movements`      | Catat stok masuk/keluar (ADMIN)   |
 | POST   | `/sales`                | Buat transaksi (belum dibuat)     |
 | GET    | `/sales`                | Riwayat transaksi (belum dibuat)  |
 | GET    | `/reports/sales`        | Laporan penjualan (belum dibuat)  |
@@ -89,6 +88,7 @@ Dua role: `ADMIN` dan `KASIR`. Satu database, satu aplikasi.
 - Sesi disimpan di tabel `sessions` (hash SHA-256 dari token), cookie `session` berlaku 12 jam.
 - Cookie `httpOnly`, `sameSite=lax`, `secure` saat `NODE_ENV=production`.
 - Baca produk/kategori: semua role login. Tulis produk/kategori: `ADMIN` saja.
+- Stok: `GET /stock/movements` untuk semua role login; `POST /stock/movements` hanya `ADMIN`. Stok saat ini dihitung `SUM(qty)` dan ikut di response produk.
 - Kelola user: `ADMIN` saja. Tidak ada endpoint register publik.
 - Frontend mengakses API lewat proxy `/api/*` agar cookie tetap first-party.
 

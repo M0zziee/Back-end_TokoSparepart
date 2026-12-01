@@ -28,6 +28,7 @@ const productSchema = {
     categoryId: { type: ["string", "null"], example: "1" },
     categoryName: { type: ["string", "null"], example: "Oli" },
     price: { type: "number", example: 55000 },
+    stock: { type: "integer", example: 12 },
     active: { type: "boolean" },
     createdAt: { type: "string", format: "date-time" },
     updatedAt: { type: "string", format: "date-time" },
@@ -38,6 +39,7 @@ const productSchema = {
     "name",
     "categoryId",
     "price",
+    "stock",
     "active",
     "createdAt",
     "updatedAt",
@@ -58,6 +60,20 @@ const productRequestBody = {
         },
       },
     },
+  },
+};
+
+const stockMovementSchema = {
+  type: "object",
+  properties: {
+    id: { type: "string", example: "1" },
+    productId: { type: "string", example: "1" },
+    sku: { type: "string", example: "OLI-10W40" },
+    productName: { type: "string", example: "Oli Mesin 10W-40" },
+    type: { type: "string", enum: ["in", "out", "adjustment"] },
+    qty: { type: "integer", example: 5 },
+    note: { type: ["string", "null"] },
+    createdAt: { type: "string", format: "date-time" },
   },
 };
 
@@ -508,6 +524,69 @@ export const openapi = {
           "204": { description: "Produk dinonaktifkan" },
           "400": errorResponse("id tidak valid"),
           "404": errorResponse("Produk tidak ditemukan atau sudah nonaktif"),
+        },
+      },
+    },
+    "/stock/movements": {
+      get: {
+        summary: "Riwayat pergerakan stok",
+        tags: ["stock"],
+        parameters: [
+          {
+            name: "productId",
+            in: "query",
+            schema: { type: "string" },
+          },
+          {
+            name: "type",
+            in: "query",
+            schema: { type: "string", enum: ["in", "out", "adjustment"] },
+          },
+        ],
+        responses: {
+          "200": {
+            description: "Maksimal 200 pergerakan terbaru",
+            content: {
+              "application/json": {
+                schema: { type: "array", items: stockMovementSchema },
+              },
+            },
+          },
+          "400": errorResponse("Filter tidak valid"),
+          "401": errorResponse("Belum login"),
+        },
+      },
+      post: {
+        summary: "Catat pergerakan stok",
+        description:
+          "ADMIN saja. qty untuk `in`/`out` dikirim positif; server yang memberi tanda. Stok akhir tidak boleh negatif.",
+        tags: ["stock"],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  productId: { type: "string", example: "1" },
+                  type: { type: "string", enum: ["in", "out", "adjustment"] },
+                  qty: { type: "integer", example: 5 },
+                  note: { type: ["string", "null"] },
+                },
+                required: ["productId", "type", "qty"],
+              },
+            },
+          },
+        },
+        responses: {
+          "201": {
+            description: "Pergerakan dicatat",
+            content: { "application/json": { schema: stockMovementSchema } },
+          },
+          "400": errorResponse("Input tidak valid atau stok akan negatif"),
+          "401": errorResponse("Belum login"),
+          "403": errorResponse("Bukan ADMIN"),
+          "404": errorResponse("Produk tidak ditemukan"),
         },
       },
     },

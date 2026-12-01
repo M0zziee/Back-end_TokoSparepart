@@ -9,6 +9,8 @@ export type Product = {
   // shortcut: numeric(12,2) dikirim sebagai float karena frontend butuh number;
   // hitungan uang tetap dilakukan di DB (POS Fase 3), bukan di JS.
   price: number;
+  // SUM(qty) dari stock_movements; selalu ada, 0 kalau belum pernah bergerak.
+  stock: number;
   active: boolean;
   createdAt: string;
   updatedAt: string;
@@ -30,6 +32,10 @@ const selectColumns = `
   p.category_id AS "categoryId",
   c.name AS "categoryName",
   p.price::float8 AS price,
+  COALESCE(
+    (SELECT SUM(m.qty) FROM stock_movements m WHERE m.product_id = p.id),
+    0
+  )::int AS stock,
   p.active,
   p.created_at AS "createdAt",
   p.updated_at AS "updatedAt"
