@@ -107,7 +107,7 @@ Tambahkan kasir lewat `POST /users` setelah login sebagai admin.
 - CORS memakai satu origin dari `FRONTEND_ORIGIN` (default `http://localhost:3000`).
 - Import **wajib** menyertakan ekstensi `.ts`:
   ```ts
-  import { productRouter } from "./modules/product/router.ts";
+  import { productRouter } from "./modules/products/router.ts";
   ```
 - `verbatimModuleSyntax` aktif: import tipe harus `import { type Foo }`.
 - `erasableSyntaxOnly` aktif: tidak ada `enum`, `namespace`, atau parameter properties.
@@ -123,7 +123,7 @@ Tambahkan kasir lewat `POST /users` setelah login sebagai admin.
 | ----------------- | --------------------------------------------------------- |
 | `categories`      | Kategori produk                                           |
 | `products`        | Data produk (SKU, nama, harga, kategori)                  |
-| `stock_movements` | Riwayat stok: `in` / `out` / `adjustment`, disertai ref   |
+| `stock_movements` | Riwayat stok: `in` / `out` / `adjustment`, catatan bebas  |
 | `users`           | Akun admin/kasir (`role`, `active`, `password_hash`)      |
 | `sessions`        | Sesi login (`token_hash`, `expires_at`)                   |
 | `sales`*          | Header transaksi POS                                      |
